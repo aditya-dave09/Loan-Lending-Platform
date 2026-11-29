@@ -1,4 +1,3 @@
-import LoanAI from "./LoanAI";
 import { useEffect, useState } from "react";
 import type { FormEvent, ReactNode } from "react";
 import {
@@ -730,10 +729,6 @@ export function AgreementPage({
               }}
             />
             
-              <LoanAI
-                session={session}
-                loanId={loan.id}
-              />
 
 
           <section className="mt-7 overflow-hidden rounded-2xl border border-slate-200 bg-white">

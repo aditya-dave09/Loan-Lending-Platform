@@ -264,7 +264,7 @@ export default function SignupPage({
           {[
             "Structured loan agreements",
             "Repayment schedules and records",
-            "AI-powered agreement explanations",
+            "Downloadable agreement PDFs",
           ].map((feature) => (
             <div
               key={feature}

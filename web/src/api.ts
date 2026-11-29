@@ -445,26 +445,6 @@ export function recordRepayment(
   );
 }
 
-export interface LoanAIResponse {
-  answer: string;
-  model: string;
-}
-
-export function askLoanAI(
-  token: string,
-  loanId: string,
-  question: string
-) {
-  return apiRequest<LoanAIResponse>(
-    `/ai/loans/${encodeURIComponent(loanId)}/ask`,
-    {
-      method: "POST",
-      body: JSON.stringify({ question }),
-    },
-    token
-  );
-}
-
 export interface RefreshedTokens {
   accessToken: string;
   refreshToken: string;

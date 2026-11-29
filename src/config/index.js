@@ -67,9 +67,6 @@ if (config.env === 'production') {
     'JWT_REFRESH_SECRET',
     'FRONTEND_URL',
     'APP_URL',
-    'AI_API_KEY',
-    'AI_CHAT_COMPLETIONS_URL',
-    'AI_MODEL',
   ];
 
   const missing = requiredVariables.filter(
