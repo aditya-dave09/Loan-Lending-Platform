@@ -298,7 +298,6 @@ class LoanService {
   /**
    * Verify agreement integrity (public endpoint).
    */
-  
   async verifyIntegrity(loanId) {
     const loan = await prisma.loanAgreement.findUnique({
       where: { id: loanId },
