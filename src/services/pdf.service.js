@@ -37,7 +37,7 @@ class PdfService {
     const borrower = loan.participants.find((p) => p.role === 'BORROWER');
 
     // Generate QR code as data URL
-    const verifyUrl = `${config.appUrl}/api/v1/loans/${loan.id}/verify`;
+    const verifyUrl = `${config.frontendUrl.replace(/\/+$/, '')}/verify/${loan.id}`;
     const qrDataUrl = await QRCode.toDataURL(verifyUrl, { width: 120, margin: 1 });
     const qrBuffer = Buffer.from(qrDataUrl.split(',')[1], 'base64');
 
@@ -160,7 +160,7 @@ class PdfService {
       doc.x = 50;
       doc.y = qrY + 95;
 
-      doc.fontSize(7).text('Scan QR code to verify agreement authenticity', { align: 'left' });
+      doc.fontSize(7).text('Scan QR code to check stored agreement integrity', { align: 'left' });
 
       // ── Footer ──────────────────────────────
       doc.moveDown(2);

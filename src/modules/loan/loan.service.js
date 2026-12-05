@@ -298,40 +298,26 @@ class LoanService {
   /**
    * Verify agreement integrity (public endpoint).
    */
+  
   async verifyIntegrity(loanId) {
     const loan = await prisma.loanAgreement.findUnique({
       where: { id: loanId },
-      include: {
-        participants: {
-          include: {
-            user: { select: { firstName: true, lastName: true } },
-          },
-        },
-      },
     });
 
     if (!loan) {
       throw ApiError.notFound('Loan agreement not found');
     }
 
-    // Recalculate hash and compare
     const computedHash = generateIntegrityHash(loan);
     const isValid = computedHash === loan.integrityHash;
-
-    const lender = loan.participants.find((p) => p.role === 'LENDER');
-    const borrower = loan.participants.find((p) => p.role === 'BORROWER');
 
     return {
       agreementNumber: loan.agreementNumber,
       valid: isValid,
       status: loan.status,
-      principalAmount: loan.principalAmount,
-      lender: lender ? `${lender.user.firstName} ${lender.user.lastName[0]}.` : null,
-      borrower: borrower ? `${borrower.user.firstName} ${borrower.user.lastName[0]}.` : null,
-      createdAt: loan.createdAt,
-      integrityHash: loan.integrityHash,
     };
   }
+
 
   // ── Private Helpers ──────────────────────────
 

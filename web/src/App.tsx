@@ -1,3 +1,4 @@
+import VerificationPage from "./VerificationPage";
 import { usePersistentSession } from "./usePersistentSession";
 import SignupPage from "./SignupPage";
 import { useEffect, useState } from "react";
@@ -587,7 +588,10 @@ export default function App() {
   return (
     <Routes>
       <Route path="/" element={<HomePage />} />
-
+      <Route
+        path="/verify/:loanId"
+        element={<VerificationPage />}
+      />
       {/* New user registration */}
       <Route
         path="/signup"

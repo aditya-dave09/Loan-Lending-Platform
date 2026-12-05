@@ -494,3 +494,15 @@ export function getKycStatus(token: string) {
     token
   );
 }
+export interface AgreementVerification {
+  agreementNumber: string;
+  valid: boolean;
+  status: string;
+}
+
+export function verifyAgreement(loanId: string) {
+  return apiRequest<AgreementVerification>(
+    `/loans/${encodeURIComponent(loanId)}/verify`,
+    { method: "GET", cache: "no-store" }
+  );
+}
