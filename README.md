@@ -1,198 +1,281 @@
-# LoanForge API
+# LoanForge
 
-> A fintech/legal-tech platform that formalizes personal loans between individuals — converting informal personal loans into documented, legally credible transactions.
+**A full-stack personal loan agreement and repayment management platform.**
 
-[![Node.js](https://img.shields.io/badge/Node.js-18+-339933?logo=node.js)](https://nodejs.org/)
-[![Express](https://img.shields.io/badge/Express-4.x-000000?logo=express)](https://expressjs.com/)
-[![PostgreSQL](https://img.shields.io/badge/PostgreSQL-15-4169E1?logo=postgresql)](https://postgresql.org/)
-[![Prisma](https://img.shields.io/badge/Prisma-ORM-2D3748?logo=prisma)](https://prisma.io/)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+LoanForge helps two individuals document a personal loan, calculate its repayment schedule, confirm the agreement through a two-party OTP workflow, and track reported repayments in one place. It is a software demonstration of a lending documentation workflow, not a lender or payment processor.
 
-## What It Does
+[![React](https://img.shields.io/badge/React-TypeScript-61DAFB?logo=react&logoColor=black)](https://react.dev/)
+[![Node.js](https://img.shields.io/badge/Node.js-22-339933?logo=node.js&logoColor=white)](https://nodejs.org/)
+[![Express](https://img.shields.io/badge/Express-REST_API-222222?logo=express)](https://expressjs.com/)
+[![PostgreSQL](https://img.shields.io/badge/PostgreSQL-Database-4169E1?logo=postgresql&logoColor=white)](https://www.postgresql.org/)
+[![Prisma](https://img.shields.io/badge/Prisma-ORM-2D3748?logo=prisma)](https://www.prisma.io/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-LoanForge acts as a **trusted neutral third party** that:
+**[Live demo](https://loanforge-demo.vercel.app/)** · **[Swagger API documentation](https://loanforge-demo-api.onrender.com/api/docs)** · **[API health check](https://loanforge-demo-api.onrender.com/api/v1/health)**
 
-- ✅ **Verifies identities** — KYC document submission and admin verification
-- ✅ **Creates legal agreements** — Auto-generated PDF loan documents with QR verification
-- ✅ **Tracks repayments** — EMI schedules, payment recording, overdue detection
-- ✅ **Secures records** — Tamper-proof SHA-256 integrity hashes on every agreement
-- ✅ **Maintains audit trails** — Immutable, append-only event logging
+> **Demo notice:** Use fictional accounts and loan details only. The hosted backend may take time to respond after inactivity. Full identity-document onboarding and real email delivery are not enabled for public use; signing emails are routed to a private Mailtrap testing sandbox. To exercise both sides of the signing workflow yourself, use the local setup below.
+
+## Overview
+
+Informal personal loans often rely on messages or verbal commitments, making repayment terms and transaction history difficult to track. LoanForge brings the agreement, installment schedule, participant confirmations and repayment records into a shared application.
+
+The project demonstrates full-stack application development, relational data modelling, REST API design, authentication, document generation, integrity checking and cloud deployment. It originated as a team hackathon project and is being developed further as a portfolio project.
+
+## Features
+
+| Feature | Implementation |
+| --- | --- |
+| Authentication | Account registration, login, JWT access/refresh tokens and bcrypt password hashing |
+| Agreement management | Create loans with principal, interest rate, tenure, purpose and repayment terms; view agreements as lender or borrower |
+| EMI scheduling | Automatically calculate installments and principal/interest allocations |
+| Two-party confirmation | Both participants confirm using expiring one-time codes before an agreement becomes active |
+| PDF generation | Download a formatted agreement containing a reference number, loan details, schedule and QR code |
+| Public verification | Scan the QR code to open a mobile-friendly page that checks selected stored agreement fields against their SHA-256 hash |
+| Repayment tracking | Record partial or full installment repayments and view updated outstanding balances |
+| Dashboard | View borrowing/lending activity, agreement statuses and upcoming installments |
+| Access controls | Authenticated endpoints, participant checks, role-based authorization and KYC eligibility checks |
+| API documentation | Static OpenAPI specification served through Swagger UI |
+
+## Agreement lifecycle
+
+```mermaid
+flowchart TD
+    A[Create loan agreement] --> B[Draft]
+    B --> C[Submit for participant confirmation]
+    C --> D[Pending signatures]
+    D --> E[Lender and borrower confirm with OTP]
+    E --> F[Active agreement]
+    F --> G[Download PDF and verify stored fields via QR]
+    F --> H[Record reported repayments]
+    H --> I[Update installment status and outstanding balance]
+```
+
+Loan creation requires eligible accounts. The local development seed provides fictional, pre-verified lender and borrower accounts so the full workflow can be explored without real identity documents.
 
 ## Architecture
 
+```mermaid
+flowchart LR
+    U[Browser] --> W[React and TypeScript frontend]
+    W -->|HTTPS / REST / JWT| A[Node.js and Express API]
+    A --> M[Middleware and feature modules]
+    M --> S[Services and business logic]
+    S --> P[Prisma ORM]
+    P --> D[(PostgreSQL)]
+    S -. optional cache .-> R[(Redis)]
+    S --> F[PDFKit and QR code]
+    S --> E[Nodemailer / Mailtrap sandbox]
+    A --> O[Static OpenAPI / Swagger UI]
 ```
-Client → Express.js API → Service Layer → Prisma ORM → PostgreSQL
-                ↓               ↓
-           Middleware      Background Jobs (Bull + Redis)
-           (Auth, RBAC,    (PDF generation, emails,
-            Validation,     overdue reminders)
-            Rate Limit)
-```
 
-### Tech Stack
+| Layer | Technology |
+| --- | --- |
+| Frontend | React, TypeScript, Vite, Tailwind CSS, React Router, Lucide |
+| Backend | Node.js, Express, modular REST API |
+| Database | PostgreSQL, Prisma ORM |
+| Authentication | JWT, bcrypt |
+| Caching | Redis, ioredis (optional) |
+| Documents | PDFKit, QRCode, Node.js crypto |
+| Email testing | Nodemailer, Mailtrap sandbox |
+| Validation and middleware | Joi, Helmet, CORS, express-rate-limit |
+| Logging | Winston, Morgan, request IDs and audit records |
+| Development | Docker Compose, Jest, Supertest, ESLint |
+| Deployment | Vercel (frontend), Render (API), Neon (PostgreSQL) |
 
-| Component | Technology |
-|-----------|-----------|
-| Runtime | Node.js 18+ |
-| Framework | Express.js |
-| Database | PostgreSQL 15 |
-| ORM | Prisma |
-| Auth | JWT + bcrypt |
-| Cache / Queues | Redis + Bull |
-| PDF Generation | PDFKit + QR Code |
-| Email | Nodemailer |
-| Validation | Joi |
-| Docs | Swagger (OpenAPI 3.0) |
-| Testing | Jest + Supertest |
-| Container | Docker + Docker Compose |
-
-## Quick Start
+## Run locally
 
 ### Prerequisites
 
-- [Node.js 18+](https://nodejs.org/)
-- [Docker](https://www.docker.com/) (for PostgreSQL + Redis)
+- Node.js 22.22.3 or a compatible version supported by the frontend dependencies
+- npm, Git and Docker Desktop / Docker Engine with Compose
+- Free ports 3000 (API), 5173 (frontend), 5432 (PostgreSQL) and 6379 (Redis)
 
-### Setup
+### 1. Clone and configure the backend
 
 ```bash
-# 1. Clone the repository
-git clone https://github.com/yourusername/loanforge-api.git
-cd loanforge-api
+git clone https://github.com/aditya-dave09/Loan-Lending-Platform.git
+cd Loan-Lending-Platform
+npm ci
+```
 
-# 2. Install dependencies
-npm install
+Copy `.env.example` to `.env`:
 
-# 3. Set up environment variables
+```bash
+# Linux / macOS / Git Bash
 cp .env.example .env
-# Edit .env with your values
+```
 
-# 4. Start PostgreSQL + Redis with Docker
-docker-compose up -d postgres redis
+```powershell
+# Windows PowerShell
+Copy-Item .env.example .env
+```
 
-# 5. Run database migrations
-npx prisma migrate dev
+Use the following settings for a disposable local development environment:
 
-# 6. Seed the database
+```dotenv
+NODE_ENV=development
+PORT=3000
+DATABASE_URL=postgresql://loanforge:loanforge_secret@127.0.0.1:5432/loanforge_db
+REDIS_URL=redis://127.0.0.1:6379
+APP_URL=http://localhost:3000
+FRONTEND_URL=http://localhost:5173
+```
+
+Set distinct JWT access and refresh secrets in `.env`. Leave `SMTP_USER` and `SMTP_PASS` empty for local mock email mode, or configure your own Mailtrap sandbox. Never commit `.env`, database credentials or SMTP credentials. The sample database password above is for the local Docker instance only.
+
+### 2. Start the database and initialize the schema
+
+With Docker running, execute from the repository root:
+
+```bash
+docker compose up -d postgres redis
+docker compose ps
+npx prisma generate
+npx prisma migrate deploy
 npm run db:seed
+```
 
-# 7. Start the development server
+**Run the seed only against a local, disposable database.** It creates an administrator and two pre-verified fictional user accounts with development passwords; see [`prisma/seed.js`](prisma/seed.js) for the local-only credentials. Never seed a public or production database with these accounts.
+
+### 3. Start the API
+
+In the first terminal, from the repository root:
+
+```bash
+npm start
+```
+
+### 4. Start the frontend
+
+In a second terminal, from the repository root:
+
+```bash
+cd web
+npm ci
+```
+
+Create `web/.env.local` with:
+
+```dotenv
+VITE_API_BASE_URL=http://localhost:3000/api/v1
+```
+
+Then run:
+
+```bash
 npm run dev
 ```
 
-### Access Points
+Keep both servers and Docker running. Open the application in your browser.
 
-| Service | URL |
-|---------|-----|
-| API | http://localhost:3000/api/v1 |
-| Health Check | http://localhost:3000/api/v1/health |
-| Swagger Docs | http://localhost:3000/api/docs |
-| Prisma Studio | `npm run db:studio` |
+| Local service | Address |
+| --- | --- |
+| Web application | <http://localhost:5173/> |
+| API base URL | <http://localhost:3000/api/v1> |
+| API health | <http://localhost:3000/api/v1/health> |
+| Swagger UI | <http://localhost:3000/api/docs> |
 
-### Test Credentials
+### Try the demo workflow
 
-| Role | Email | Password |
-|------|-------|----------|
-| Admin | admin@loanforge.com | Admin@123 |
-| Lender | lender@example.com | Lender@123 |
-| Borrower | borrower@example.com | Borrower@123 |
+1. Log in locally with the seeded lender account.
+2. Create a fictional loan for the seeded borrower and submit it for confirmation.
+3. Request and enter the development OTP displayed by the app or local server.
+4. Log in as the borrower and complete the second confirmation. The agreement should become active.
+5. Download a new PDF and open its QR verification URL on the same computer.
+6. Record a fictional partial repayment as the borrower and check the updated lender view.
 
-## API Endpoints
+Development signing deliberately uses local OTPs instead of sending emails. Do not enable development mode on a public server. A QR code generated with a localhost URL is intended for verification on the local computer; the deployed demo uses its public frontend URL.
 
-### Authentication
-| Method | Endpoint | Description |
-|--------|----------|-------------|
-| POST | `/auth/register` | Register new user |
-| POST | `/auth/login` | Login, get tokens |
-| POST | `/auth/refresh` | Refresh access token |
+## API reference
+
+All paths below are relative to `/api/v1`. Protected routes require a bearer access token. See the [interactive API documentation](https://loanforge-demo-api.onrender.com/api/docs) for request details and additional routes.
+
+| Method | Endpoint | Purpose |
+| --- | --- | --- |
+| POST | `/auth/register` | Register account |
+| POST | `/auth/login` | Authenticate |
+| POST | `/auth/refresh` | Refresh session tokens |
 | POST | `/auth/logout` | Revoke refresh token |
-
-### Users
-| Method | Endpoint | Description |
-|--------|----------|-------------|
-| GET | `/users/me` | Get profile |
-| PATCH | `/users/me` | Update profile |
-
-### KYC
-| Method | Endpoint | Description |
-|--------|----------|-------------|
-| POST | `/kyc/submit` | Submit KYC documents |
-| GET | `/kyc/status` | Check verification status |
-| PATCH | `/kyc/:id/verify` | Admin: approve/reject |
-
-### Loans
-| Method | Endpoint | Description |
-|--------|----------|-------------|
-| POST | `/loans` | Create loan agreement |
-| GET | `/loans` | List my loans |
-| GET | `/loans/:id` | Get loan details |
-| PATCH | `/loans/:id/status` | Update loan status |
-| POST | `/loans/:id/sign` | Digitally sign agreement |
-| GET | `/loans/:id/pdf` | Download PDF agreement |
-| GET | `/loans/:id/verify` | Public: verify integrity |
-
-### Repayments
-| Method | Endpoint | Description |
-|--------|----------|-------------|
+| GET | `/users/me` | Retrieve profile |
+| GET | `/kyc/status` | Check eligibility status |
+| POST | `/loans` | Create agreement |
+| GET | `/loans` | List user's agreements |
+| GET | `/loans/:id` | Retrieve agreement details |
+| PATCH | `/loans/:id/status` | Update agreement status |
+| POST | `/loans/:id/sign/request-otp` | Request confirmation code |
+| POST | `/loans/:id/sign/verify` | Confirm agreement with OTP |
+| GET | `/loans/:id/pdf` | Download agreement PDF |
+| GET | `/loans/:id/verify` | Public stored-field integrity check |
 | GET | `/loans/:id/repayments` | View repayment schedule |
-| POST | `/repayments/:id/pay` | Record payment |
+| POST | `/repayments/:id/pay` | Record reported repayment |
+| GET | `/dashboard/stats` | Retrieve dashboard statistics |
 
-### Dashboard & Audit
-| Method | Endpoint | Description |
-|--------|----------|-------------|
-| GET | `/dashboard/stats` | Dashboard statistics |
-| GET | `/audit/logs` | View audit trail |
+The public verification endpoint returns a limited response (agreement number, integrity result and agreement status), rather than the participants' personal details or financial terms.
 
-## Project Structure
-
-```
-src/
-├── config/          # Environment, database, Redis, logger, Swagger
-├── middleware/       # Auth, RBAC, validation, rate limiting, error handling
-├── modules/          # Feature modules (auth, user, kyc, loan, etc.)
-│   └── [module]/
-│       ├── module.controller.js
-│       ├── module.service.js
-│       ├── module.routes.js
-│       ├── module.validation.js
-│       └── module.test.js
-├── services/         # Shared services (audit, cache, PDF, email)
-├── jobs/             # Background job processors
-├── utils/            # ApiError, ApiResponse, helpers
-├── app.js            # Express app setup
-└── server.js         # Server entry point
-```
-
-## Testing
+After modifying route documentation, regenerate and commit the static specification:
 
 ```bash
-# Run all tests
-npm test
-
-# Run with coverage
-npm run test:coverage
-
-# Run in watch mode
-npm run test:watch
+npm run docs:generate
 ```
 
-## Docker Deployment
+## Repository structure
+
+```text
+Loan-Lending-Platform/
+├── web/                         # React + TypeScript frontend
+│   └── src/                     # Pages, API client, session and UI components
+├── src/
+│   ├── config/                  # Environment, database, cache and OpenAPI
+│   ├── middleware/              # Auth, authorization, validation, request limits
+│   ├── modules/                 # Auth, loans, signatures, repayments, KYC, etc.
+│   ├── services/                # PDF, email, audit and cache services
+│   ├── utils/                   # EMI calculations, hashing, response helpers
+│   ├── app.js                   # Express application
+│   └── server.js                # HTTP server entry point
+├── prisma/                      # Schema, migrations and local seed
+├── scripts/                     # OpenAPI generation script
+├── tests/                       # Test setup
+├── docker-compose.yml           # Local PostgreSQL and Redis
+├── .env.example                 # Environment template
+└── package.json                 # Backend dependencies and scripts
+```
+
+## Engineering and testing
+
+- Modular API design separates routes, controllers, validation and services.
+- PostgreSQL models represent users, loan participants, signatures, installments, payment records and audit events.
+- The confirmation workflow uses a database transaction and row lock to coordinate agreement activation when both parties have confirmed.
+- Targeted dependency upgrades, removal of unused Bull queues and static OpenAPI generation reduced the reported production dependency audit count from **23 to 4 (82.6%)**, with no critical findings remaining in the December 2026 security review. This is a point-in-time audit result, not a security certification.
+- Manual regression tests covered clean installation, Prisma validation, existing-account authentication, agreement creation, local OTP confirmation, PDF/QR verification, repayment tracking and sandbox SMTP delivery.
+
+Useful checks:
 
 ```bash
-# Build and start all services
-docker-compose up --build
-
-# Stop all services
-docker-compose down
-
-# View logs
-docker-compose logs -f api
+npx prisma validate
+npm audit --omit=dev
+npm audit
 ```
 
-## Environment Variables
+Frontend production build:
 
-See [`.env.example`](.env.example) for the complete list of configuration options.
+```bash
+cd web
+npm run build
+```
+
+## Current limitations and roadmap
+
+LoanForge is a portfolio/demo application. It does not transfer funds, provide regulated lending or verify that a real payment was received. Repayments are currently user-reported records. The hash check covers selected stored agreement fields; it does not authenticate the PDF itself, establish a person's identity or guarantee legal enforceability. Audit events are not an independently immutable ledger.
+
+Planned improvements:
+
+- [ ] Demo KYC submission and administrator review interface
+- [ ] Secure identity-document handling, access control and storage before real document collection
+- [ ] Lender acknowledgment of borrower-reported repayments and transactional payment updates
+- [ ] Email ownership verification, real transactional delivery and stronger OTP protections
+- [ ] Remediation of remaining Prisma and development dependency findings
+- [ ] Expanded automated regression tests and mobile accessibility improvements
 
 ## License
 
-[MIT](LICENSE)
+Released under the [MIT License](LICENSE).
