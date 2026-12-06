@@ -1,87 +1,69 @@
 const express = require('express');
-const kycController = require('./kyc.controller');
+const controller = require('./kyc.controller');
 const auth = require('../../middleware/auth');
 const authorize = require('../../middleware/authorize');
 const validate = require('../../middleware/validate');
-const upload = require('../../middleware/upload');
-const kycValidation = require('./kyc.validation');
-
+const ApiError = require('../../utils/ApiError');
+const { verifyKyc } = require('./kyc.validation');
 const router = express.Router();
 
 /**
  * @swagger
- * /kyc/submit:
+ * /kyc/demo/submit:
  *   post:
- *     summary: Submit KYC documents for verification
+ *     summary: Submit a fictional demo eligibility request (no identity files)
  *     tags: [KYC]
  *     security:
  *       - bearerAuth: []
  *     requestBody:
+ *       required: true
  *       content:
- *         multipart/form-data:
+ *         application/json:
  *           schema:
  *             type: object
- *             required: [documentType, documentNumber, documentFile]
+ *             required: [confirmDemo]
  *             properties:
- *               documentType:
- *                 type: string
- *                 enum: [AADHAAR, PAN, PASSPORT, DRIVING_LICENSE, VOTER_ID]
- *               documentNumber:
- *                 type: string
- *               documentFile:
- *                 type: string
- *                 format: binary
- *               selfieFile:
- *                 type: string
- *                 format: binary
+ *               confirmDemo:
+ *                 type: boolean
+ *                 example: true
  *     responses:
  *       201:
- *         description: KYC submitted for verification
+ *         description: Demo submission pending
  */
-router.post(
-  '/submit',
-  auth,
-  upload.fields([
-    { name: 'documentFile', maxCount: 1 },
-    { name: 'selfieFile', maxCount: 1 },
-  ]),
-  validate(kycValidation.submitKyc),
-  kycController.submit,
-);
-
+router.post('/demo/submit', auth, authorize('USER'), controller.submit);
+// Reject before multipart middleware can write any files.
+router.post('/submit', auth, (_req, _res, next) => next(ApiError.forbidden('Identity document uploads are disabled in this demo')));
 /**
  * @swagger
  * /kyc/status:
  *   get:
- *     summary: Check your KYC verification status
+ *     summary: Get demo eligibility status
  *     tags: [KYC]
  *     security:
  *       - bearerAuth: []
  *     responses:
  *       200:
- *         description: KYC status
+ *         description: Eligibility status
  */
-router.get('/status', auth, kycController.getStatus);
-
+router.get('/status', auth, controller.getStatus);
 /**
  * @swagger
  * /kyc/pending:
  *   get:
- *     summary: "Admin: List all pending KYC submissions"
+ *     summary: "Admin: List pending fictional submissions"
  *     tags: [KYC]
  *     security:
  *       - bearerAuth: []
  *     responses:
  *       200:
- *         description: List of pending KYC submissions
+ *         description: Paginated demo review queue
  */
-router.get('/pending', auth, authorize('ADMIN'), kycController.listPending);
-
+router.get('/pending', auth, authorize('ADMIN'), controller.listPending);
 /**
  * @swagger
  * /kyc/{id}/verify:
  *   patch:
- *     summary: "Admin: Approve or reject a KYC submission"
+ *     summary: "Admin: Approve or reject a fictional submission"
  *     tags: [KYC]
  *     security:
  *       - bearerAuth: []
@@ -93,27 +75,25 @@ router.get('/pending', auth, authorize('ADMIN'), kycController.listPending);
  *           type: string
  *           format: uuid
  *     requestBody:
+ *       required: true
  *       content:
  *         application/json:
  *           schema:
  *             type: object
- *             required: [status]
+ *             required: [status, reviewVersion]
  *             properties:
  *               status:
  *                 type: string
  *                 enum: [VERIFIED, REJECTED]
+ *               reviewVersion:
+ *                 type: string
+ *                 format: date-time
  *               rejectionReason:
  *                 type: string
+ *                 enum: ["Demo submission needs another review", "Demo workflow test: please resubmit"]
  *     responses:
  *       200:
- *         description: KYC verified or rejected
+ *         description: Demo review recorded
  */
-router.patch(
-  '/:id/verify',
-  auth,
-  authorize('ADMIN'),
-  validate(kycValidation.verifyKyc),
-  kycController.verify,
-);
-
+router.patch('/:id/verify', auth, authorize('ADMIN'), validate(verifyKyc), controller.verify);
 module.exports = router;

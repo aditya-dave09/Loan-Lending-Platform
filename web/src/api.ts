@@ -482,6 +482,9 @@ export type KycStatus =
   | "REJECTED";
 
 export interface KycStatusResponse {
+  demoEnabled: boolean;
+  demoSubmission: boolean;
+  canSubmit: boolean;
   status: KycStatus;
   documentType?: string;
   rejectionReason?: string | null;
@@ -505,4 +508,19 @@ export function verifyAgreement(loanId: string) {
     `/loans/${encodeURIComponent(loanId)}/verify`,
     { method: "GET", cache: "no-store" }
   );
+}
+export interface DemoKycQueue {
+  submissions: { id: string; reviewVersion: string; submittedAt: string; user: { firstName: string; lastName: string; email: string } }[];
+  total: number;
+  page: number;
+  limit: number;
+}
+export function submitDemoKyc(token: string) {
+  return apiRequest<{ id: string; status: "PENDING" }>("/kyc/demo/submit", { method: "POST", body: JSON.stringify({ confirmDemo: true }) }, token);
+}
+export function getPendingDemoKyc(token: string, page: number) {
+  return apiRequest<DemoKycQueue>(`/kyc/pending?page=${page}&limit=20`, { method: "GET", cache: "no-store" }, token);
+}
+export function reviewDemoKyc(token: string, id: string, input: { status: "VERIFIED" | "REJECTED"; reviewVersion: string; rejectionReason?: string }) {
+  return apiRequest<{ status: KycStatus }>(`/kyc/${encodeURIComponent(id)}/verify`, { method: "PATCH", body: JSON.stringify(input) }, token);
 }

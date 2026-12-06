@@ -4,6 +4,7 @@ import SignupPage from "./SignupPage";
 import { useEffect, useState } from "react";
 import type { FormEvent } from "react";
 import KycStatusPanel from "./KycStatusPanel";
+import AdminKycPanel from "./AdminKycPanel";
 import {
   Link,
   Route,
@@ -422,7 +423,8 @@ function DashboardPage({
         <p className="mt-3 text-slate-500">
           Here's an overview of your lending activity.
         </p>
-        <KycStatusPanel token={session.accessToken} />
+        <KycStatusPanel key={session.user.id} token={session.accessToken} />
+        {session.user.role === "ADMIN" && <AdminKycPanel key={`admin-${session.user.id}`} token={session.accessToken} />}
         
 
     <div className="mt-7 flex flex-wrap gap-3">

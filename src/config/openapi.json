@@ -282,9 +282,9 @@
         ]
       }
     },
-    "/kyc/submit": {
+    "/kyc/demo/submit": {
       "post": {
-        "summary": "Submit KYC documents for verification",
+        "summary": "Submit a fictional demo eligibility request (no identity files)",
         "tags": [
           "KYC"
         ],
@@ -294,36 +294,18 @@
           }
         ],
         "requestBody": {
+          "required": true,
           "content": {
-            "multipart/form-data": {
+            "application/json": {
               "schema": {
                 "type": "object",
                 "required": [
-                  "documentType",
-                  "documentNumber",
-                  "documentFile"
+                  "confirmDemo"
                 ],
                 "properties": {
-                  "documentType": {
-                    "type": "string",
-                    "enum": [
-                      "AADHAAR",
-                      "PAN",
-                      "PASSPORT",
-                      "DRIVING_LICENSE",
-                      "VOTER_ID"
-                    ]
-                  },
-                  "documentNumber": {
-                    "type": "string"
-                  },
-                  "documentFile": {
-                    "type": "string",
-                    "format": "binary"
-                  },
-                  "selfieFile": {
-                    "type": "string",
-                    "format": "binary"
+                  "confirmDemo": {
+                    "type": "boolean",
+                    "example": true
                   }
                 }
               }
@@ -332,14 +314,14 @@
         },
         "responses": {
           "201": {
-            "description": "KYC submitted for verification"
+            "description": "Demo submission pending"
           }
         }
       }
     },
     "/kyc/status": {
       "get": {
-        "summary": "Check your KYC verification status",
+        "summary": "Get demo eligibility status",
         "tags": [
           "KYC"
         ],
@@ -350,14 +332,14 @@
         ],
         "responses": {
           "200": {
-            "description": "KYC status"
+            "description": "Eligibility status"
           }
         }
       }
     },
     "/kyc/pending": {
       "get": {
-        "summary": "Admin: List all pending KYC submissions",
+        "summary": "Admin: List pending fictional submissions",
         "tags": [
           "KYC"
         ],
@@ -368,14 +350,14 @@
         ],
         "responses": {
           "200": {
-            "description": "List of pending KYC submissions"
+            "description": "Paginated demo review queue"
           }
         }
       }
     },
     "/kyc/{id}/verify": {
       "patch": {
-        "summary": "Admin: Approve or reject a KYC submission",
+        "summary": "Admin: Approve or reject a fictional submission",
         "tags": [
           "KYC"
         ],
@@ -396,12 +378,14 @@
           }
         ],
         "requestBody": {
+          "required": true,
           "content": {
             "application/json": {
               "schema": {
                 "type": "object",
                 "required": [
-                  "status"
+                  "status",
+                  "reviewVersion"
                 ],
                 "properties": {
                   "status": {
@@ -411,8 +395,16 @@
                       "REJECTED"
                     ]
                   },
+                  "reviewVersion": {
+                    "type": "string",
+                    "format": "date-time"
+                  },
                   "rejectionReason": {
-                    "type": "string"
+                    "type": "string",
+                    "enum": [
+                      "Demo submission needs another review",
+                      "Demo workflow test: please resubmit"
+                    ]
                   }
                 }
               }
@@ -421,27 +413,14 @@
         },
         "responses": {
           "200": {
-            "description": "KYC verified or rejected"
+            "description": "Demo review recorded"
           }
         }
       }
     },
-    "/documents/upload": {
-      "post": {
-        "summary": "Upload a document",
-        "tags": [
-          "Documents"
-        ],
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ]
-      }
-    },
     "/documents/{id}": {
       "get": {
-        "summary": "Download a document",
+        "summary": "Download an authorized existing document",
         "tags": [
           "Documents"
         ],
