@@ -473,7 +473,7 @@ function DashboardPage({
                   icon: <Wallet size={23} />,
                 },
                 {
-                  label: "Repayments received",
+                  label: "Repayments recorded",
                   value: inr(stats.totalRepaymentReceived),
                   icon: <CheckCircle2 size={23} />,
                 },

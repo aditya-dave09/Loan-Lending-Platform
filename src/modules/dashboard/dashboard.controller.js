@@ -76,14 +76,14 @@ const getStats = asyncHandler(async (req, res) => {
       return;
     }
     p.loan.repaymentSchedule
-      .filter((s) => (s.status === 'DUE' || s.status === 'UPCOMING') && new Date(s.dueDate) <= thirtyDaysFromNow)
+      .filter((s) => (['DUE', 'UPCOMING', 'PARTIALLY_PAID', 'OVERDUE'].includes(s.status)) && new Date(s.dueDate) <= thirtyDaysFromNow)
       .forEach((s) => {
         const counterparty = p.loan.participants.find((pp) => pp.userId !== userId);
         upcomingPayments.push({
           loanId: p.loan.id,
           agreementNumber: p.loan.agreementNumber,
           dueDate: s.dueDate,
-          amountDue: parseFloat(s.amountDue).toFixed(2),
+          amountDue: s.amountDue.minus(s.paidAmount).toFixed(2),
           counterparty: counterparty
             ? `${counterparty.user.firstName} ${counterparty.user.lastName}`
             : null,

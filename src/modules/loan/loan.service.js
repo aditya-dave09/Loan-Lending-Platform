@@ -199,7 +199,7 @@ class LoanService {
             },
           },
           repaymentSchedule: {
-            where: { status: { in: ['DUE', 'UPCOMING'] } },
+            where: { status: { in: ['DUE', 'UPCOMING', 'PARTIALLY_PAID', 'OVERDUE'] } },
             orderBy: { dueDate: 'asc' },
             take: 1,
           },

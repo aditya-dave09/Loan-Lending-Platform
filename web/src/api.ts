@@ -376,6 +376,9 @@ export type PaymentMethod =
 
 export interface RepaymentTransaction {
   id: string;
+  reviewStatus: "LEGACY_RECORDED" | "PENDING" | "APPROVED" | "REJECTED";
+  reviewedAt: string | null;
+  rejectionReason: string | null;
   amountPaid: string;
   paymentMethod: PaymentMethod;
   transactionRef: string | null;
@@ -399,6 +402,7 @@ export interface RepaymentData {
     totalRepayable: string;
     totalPaid: string;
     totalRemaining: string;
+    pendingAmount: string;
     nextDueDate: string | null;
     nextDueAmount: string | null;
     overdueCount: number;
@@ -432,7 +436,7 @@ export function recordRepayment(
   return apiRequest<{
     transactionId: string;
     installment: number;
-    amountPaid: number;
+    amountPaid: string;
     status: string;
     remainingBalance: string;
   }>(
@@ -443,6 +447,10 @@ export function recordRepayment(
     },
     token
   );
+}
+
+export function reviewRepayment(token: string, transactionId: string, decision: "APPROVED" | "REJECTED") {
+  return apiRequest<{ transactionId: string; status: string; remainingBalance: string }>(`/repayments/${encodeURIComponent(transactionId)}/review`, { method: "PATCH", body: JSON.stringify({ decision }) }, token);
 }
 
 export interface RefreshedTokens {

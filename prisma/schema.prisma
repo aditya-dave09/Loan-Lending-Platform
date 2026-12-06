@@ -62,6 +62,13 @@ enum InstallmentStatus {
   OVERDUE
 }
 
+enum RepaymentReviewStatus {
+  LEGACY_RECORDED
+  PENDING
+  APPROVED
+  REJECTED
+}
+
 enum PaymentMethod {
   UPI
   BANK_TRANSFER
@@ -275,12 +282,17 @@ model RepaymentTransaction {
   notes           String?
   paidAt          DateTime      @default(now()) @map("paid_at")
   recordedBy      String        @map("recorded_by")
+  reviewStatus    RepaymentReviewStatus @default(LEGACY_RECORDED) @map("review_status")
+  reviewedAt      DateTime? @map("reviewed_at")
+  reviewedBy      String? @map("reviewed_by")
+  rejectionReason String? @map("rejection_reason")
   createdAt       DateTime      @default(now()) @map("created_at")
 
   schedule      RepaymentSchedule @relation(fields: [scheduleId], references: [id], onDelete: Cascade)
   proofDocument Document?         @relation(fields: [proofDocumentId], references: [id])
 
   @@index([scheduleId])
+  @@index([reviewStatus])
   @@index([paidAt])
   @@map("repayment_transactions")
 }

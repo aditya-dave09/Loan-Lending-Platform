@@ -152,7 +152,7 @@
     },
     "/loans/{id}/repayments": {
       "get": {
-        "summary": "Get repayment schedule and summary for a loan",
+        "summary": "View installment balances and repayment review history",
         "tags": [
           "Repayments"
         ],
@@ -165,7 +165,7 @@
     },
     "/repayments/{scheduleId}/pay": {
       "post": {
-        "summary": "Record a payment for an installment",
+        "summary": "Borrower reports repayment (pending lender acknowledgment)",
         "tags": [
           "Repayments"
         ],
@@ -173,7 +173,82 @@
           {
             "bearerAuth": []
           }
-        ]
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "amountPaid",
+                  "paymentMethod"
+                ],
+                "properties": {
+                  "amountPaid": {
+                    "type": "number"
+                  },
+                  "paymentMethod": {
+                    "type": "string",
+                    "enum": [
+                      "UPI",
+                      "BANK_TRANSFER",
+                      "CASH",
+                      "CHEQUE",
+                      "OTHER"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/repayments/{transactionId}/review": {
+      "patch": {
+        "summary": "Lender acknowledges or rejects a repayment report",
+        "tags": [
+          "Repayments"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "transactionId",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "decision"
+                ],
+                "properties": {
+                  "decision": {
+                    "type": "string",
+                    "enum": [
+                      "APPROVED",
+                      "REJECTED"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        }
       }
     },
     "/notifications": {
