@@ -17,6 +17,7 @@ const verifyAndSign = asyncHandler(async (req, res) => {
     loanId: req.params.id,
     userId: req.user.id,
     otp: req.body.otp,
+    consent: req.body.consent,
     ipAddress: req.ip,
     userAgent: req.headers['user-agent'],
   });

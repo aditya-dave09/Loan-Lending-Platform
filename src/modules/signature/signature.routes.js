@@ -26,10 +26,24 @@ router.post(
  * @swagger
  * /loans/{id}/sign/verify:
  *   post:
- *     summary: Verify OTP and sign the agreement
+ *     summary: Verify OTP and record explicit consent
  *     tags: [Signatures]
  *     security:
  *       - bearerAuth: []
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required: [otp, consent]
+ *             properties:
+ *               otp:
+ *                 type: string
+ *                 pattern: '^[0-9]{6}$'
+ *               consent:
+ *                 type: boolean
+ *                 enum: [true]
  */
 router.post(
   '/:id/sign/verify',

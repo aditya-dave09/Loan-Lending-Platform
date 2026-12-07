@@ -152,9 +152,7 @@ class LoanService {
           },
         },
         signatures: {
-          include: {
-            user: { select: { id: true, firstName: true, lastName: true } },
-          },
+          select: { userId: true, status: true, signedAt: true },
         },
         documents: true,
       },

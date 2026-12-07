@@ -11,6 +11,7 @@ const verifyOTP = {
     id: Joi.string().uuid().required(),
   }),
   body: Joi.object({
+    consent: Joi.boolean().strict().valid(true).required(),
     otp: Joi.string().length(6).pattern(/^\d+$/).required().messages({
       'string.length': 'OTP must be 6 digits',
       'string.pattern.base': 'OTP must contain only digits',

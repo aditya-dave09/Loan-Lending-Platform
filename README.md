@@ -13,7 +13,7 @@ LoanForge helps two individuals document a personal loan, calculate its repaymen
 
 **[Live demo](https://loanforge-demo.vercel.app/)** · **[Swagger API documentation](https://loanforge-demo-api.onrender.com/api/docs)** · **[API health check](https://loanforge-demo-api.onrender.com/api/v1/health)**
 
-> **Demo notice:** Use fictional accounts and loan details only. The hosted backend may take time to respond after inactivity. Full identity-document onboarding and real email delivery are not enabled for public use; signing emails are routed to a private Mailtrap testing sandbox. To exercise both sides of the signing workflow yourself, use the local setup below.
+> **Demo notice:** Use fictional accounts and loan details only. The hosted backend may take time to respond after inactivity. Demo eligibility submissions and administrator review are enabled, but real identity-document uploads and real email delivery are not enabled for public use; signing emails are routed to a private Mailtrap testing sandbox. To exercise both sides of the signing workflow yourself, use the local setup below.
 
 ## Overview
 
@@ -31,7 +31,8 @@ The project demonstrates full-stack application development, relational data mod
 | Two-party confirmation | Both participants confirm using expiring one-time codes before an agreement becomes active |
 | PDF generation | Download a formatted agreement containing a reference number, loan details, schedule and QR code |
 | Public verification | Scan the QR code to open a mobile-friendly page that checks selected stored agreement fields against their SHA-256 hash |
-| Repayment tracking | Record partial or full installment repayments and view updated outstanding balances |
+| Repayment tracking | Borrower reports partial or full repayments; lender acknowledges or rejects before balances change |
+| Demo onboarding | Synthetic eligibility requests and administrator approval/rejection, without collecting identity files |
 | Dashboard | View borrowing/lending activity, agreement statuses and upcoming installments |
 | Access controls | Authenticated endpoints, participant checks, role-based authorization and KYC eligibility checks |
 | API documentation | Static OpenAPI specification served through Swagger UI |
@@ -47,7 +48,9 @@ flowchart TD
     E --> F[Active agreement]
     F --> G[Download PDF and verify stored fields via QR]
     F --> H[Record reported repayments]
-    H --> I[Update installment status and outstanding balance]
+    H --> J[Pending lender review]
+    J -->|Acknowledged| I[Update installment status and outstanding balance]
+    J -->|Rejected| K[Balance unchanged]
 ```
 
 Loan creation requires eligible accounts. The local development seed provides fictional, pre-verified lender and borrower accounts so the full workflow can be explored without real identity documents.
@@ -182,7 +185,8 @@ Keep both servers and Docker running. Open the application in your browser.
 3. Request and enter the development OTP displayed by the app or local server.
 4. Log in as the borrower and complete the second confirmation. The agreement should become active.
 5. Download a new PDF and open its QR verification URL on the same computer.
-6. Record a fictional partial repayment as the borrower and check the updated lender view.
+6. Report a fictional partial repayment as the borrower; check that the balance remains unchanged while pending.
+7. Log in as the lender, acknowledge the report and confirm the balance decreases. Rejected reports do not affect balances.
 
 Development signing deliberately uses local OTPs instead of sending emails. Do not enable development mode on a public server. A QR code generated with a localhost URL is intended for verification on the local computer; the deployed demo uses its public frontend URL.
 
@@ -198,6 +202,9 @@ All paths below are relative to `/api/v1`. Protected routes require a bearer acc
 | POST | `/auth/logout` | Revoke refresh token |
 | GET | `/users/me` | Retrieve profile |
 | GET | `/kyc/status` | Check eligibility status |
+| POST | `/kyc/demo/submit` | Submit a synthetic eligibility request |
+| GET | `/kyc/pending` | Admin: review pending requests |
+| PATCH | `/kyc/:id/verify` | Admin: approve or reject |
 | POST | `/loans` | Create agreement |
 | GET | `/loans` | List user's agreements |
 | GET | `/loans/:id` | Retrieve agreement details |
@@ -207,7 +214,8 @@ All paths below are relative to `/api/v1`. Protected routes require a bearer acc
 | GET | `/loans/:id/pdf` | Download agreement PDF |
 | GET | `/loans/:id/verify` | Public stored-field integrity check |
 | GET | `/loans/:id/repayments` | View repayment schedule |
-| POST | `/repayments/:id/pay` | Record reported repayment |
+| POST | `/repayments/:scheduleId/pay` | Report repayment for review |
+| PATCH | `/repayments/:transactionId/review` | Lender: acknowledge or reject repayment |
 | GET | `/dashboard/stats` | Retrieve dashboard statistics |
 
 The public verification endpoint returns a limited response (agreement number, integrity result and agreement status), rather than the participants' personal details or financial terms.
@@ -244,7 +252,8 @@ Loan-Lending-Platform/
 
 - Modular API design separates routes, controllers, validation and services.
 - PostgreSQL models represent users, loan participants, signatures, installments, payment records and audit events.
-- The confirmation workflow uses a database transaction and row lock to coordinate agreement activation when both parties have confirmed.
+- The confirmation workflow uses a database transaction and row lock to coordinate agreement activation when both parties have confirmed. Signing codes use keyed SHA-256 (HMAC), a 60-second resend cooldown and five incorrect attempts per code; explicit consent is required by the API.
+- Repayment review uses database transactions, row locking and decimal arithmetic to update balances only after lender acknowledgment. Existing repayments are labeled as legacy records.
 - Targeted dependency upgrades, removal of unused Bull queues and static OpenAPI generation reduced the reported production dependency audit count from **23 to 4 (82.6%)**, with no critical findings remaining in the December 2026 security review. This is a point-in-time audit result, not a security certification.
 - Manual regression tests covered clean installation, Prisma validation, existing-account authentication, agreement creation, local OTP confirmation, PDF/QR verification, repayment tracking and sandbox SMTP delivery.
 
@@ -265,14 +274,14 @@ npm run build
 
 ## Current limitations and roadmap
 
-LoanForge is a portfolio/demo application. It does not transfer funds, provide regulated lending or verify that a real payment was received. Repayments are currently user-reported records. The hash check covers selected stored agreement fields; it does not authenticate the PDF itself, establish a person's identity or guarantee legal enforceability. Audit events are not an independently immutable ledger.
+LoanForge is a portfolio/demo application. It does not transfer funds, provide regulated lending or verify that a real payment was received. Repayments are borrower-reported and lender-acknowledged records, not independently verified bank transactions. Historical records created before the acknowledgment feature remain labeled as legacy records. The hash check covers selected stored agreement fields; it does not authenticate the PDF itself, establish a person's identity or guarantee legal enforceability. Audit events are not an independently immutable ledger.
 
 Planned improvements:
 
-- [ ] Demo KYC submission and administrator review interface
+- [x] Demo KYC submission and administrator review interface
 - [ ] Secure identity-document handling, access control and storage before real document collection
-- [ ] Lender acknowledgment of borrower-reported repayments and transactional payment updates
-- [ ] Email ownership verification, real transactional delivery and stronger OTP protections
+- [x] Lender acknowledgment of borrower-reported repayments and transactional payment updates
+- [ ] Email ownership verification, real transactional delivery and further OTP abuse prevention (including distributed/account-wide rate limiting)
 - [ ] Remediation of remaining Prisma and development dependency findings
 - [ ] Expanded automated regression tests and mobile accessibility improvements
 

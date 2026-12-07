@@ -1,4 +1,6 @@
 const auditService = require('../../services/audit.service');
+const prisma = require('../../config/database');
+const ApiError = require('../../utils/ApiError');
 const ApiResponse = require('../../utils/ApiResponse');
 const asyncHandler = require('../../utils/asyncHandler');
 const { parsePagination } = require('../../utils/helpers');
@@ -9,7 +11,6 @@ const getLogs = asyncHandler(async (req, res) => {
 
   if (!entityType || !entityId) {
     // Return user's own audit logs
-    const prisma = require('../../config/database');
     const logs = await prisma.auditLog.findMany({
       where: { actorId: req.user.id },
       orderBy: { createdAt: 'desc' },
@@ -21,6 +22,9 @@ const getLogs = asyncHandler(async (req, res) => {
     return res.status(200).json(ApiResponse.paginated(logs, { page, limit, total }));
   }
 
+  if (entityType !== 'LOAN' || typeof entityId !== 'string') throw ApiError.forbidden('Only participant loan audit history is available');
+  const participant = await prisma.loanParticipant.findFirst({where:{loanId:entityId,userId:req.user.id},select:{id:true}});
+  if (!participant) throw ApiError.forbidden('You are not a participant in this loan');
   const result = await auditService.getEntityLogs(entityType, entityId, { page, limit });
   res.status(200).json(
     ApiResponse.paginated(result.logs, {

@@ -304,7 +304,8 @@ export function requestSigningOTP(
 export function confirmSigningOTP(
   token: string,
   loanId: string,
-  otp: string
+  otp: string,
+  consent: boolean
 ) {
   return apiRequest<{
     signedAt: string;
@@ -314,7 +315,7 @@ export function confirmSigningOTP(
     `/loans/${encodeURIComponent(loanId)}/sign/verify`,
     {
       method: "POST",
-      body: JSON.stringify({ otp }),
+      body: JSON.stringify({ otp, consent }),
     },
     token
   );

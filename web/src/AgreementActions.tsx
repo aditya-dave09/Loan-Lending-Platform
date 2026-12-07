@@ -127,7 +127,8 @@ export default function AgreementActions({
       const result = await confirmSigningOTP(
         session.accessToken,
         loan.id,
-        otp
+        otp,
+        consent
       );
 
       setMessage(
