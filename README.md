@@ -1,4 +1,4 @@
-# LoanForge
+﻿# LoanForge
 
 **A full-stack personal loan agreement and repayment management platform.**
 
@@ -11,7 +11,7 @@ LoanForge helps two individuals document a personal loan, calculate its repaymen
 [![Prisma](https://img.shields.io/badge/Prisma-ORM-2D3748?logo=prisma)](https://www.prisma.io/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-**[Live demo](https://loanforge-demo.vercel.app/)** · **[Swagger API documentation](https://loanforge-demo-api.onrender.com/api/docs)** · **[API health check](https://loanforge-demo-api.onrender.com/api/v1/health)**
+**[Live demo](https://loanforge-demo.vercel.app/)** Â· **[Swagger API documentation](https://loanforge-demo-api.onrender.com/api/docs)** Â· **[API health check](https://loanforge-demo-api.onrender.com/api/v1/health)**
 
 > **Demo notice:** Use fictional accounts and loan details only. The hosted backend may take time to respond after inactivity. Demo eligibility submissions and administrator review are enabled, but real identity-document uploads and real email delivery are not enabled for public use; signing emails are routed to a private Mailtrap testing sandbox. To exercise both sides of the signing workflow yourself, use the local setup below.
 
@@ -54,6 +54,26 @@ flowchart TD
 ```
 
 Loan creation requires eligible accounts. The local development seed provides fictional, pre-verified lender and borrower accounts so the full workflow can be explored without real identity documents.
+
+## Application showcase
+
+Screenshots demonstrating the LoanForge application and its core workflows.
+
+<img src="docs/screenshots/Screenshot%202026-12-07%20144239.png" width="100%" alt="LoanForge application screenshot">
+
+<img src="docs/screenshots/Screenshot%202026-12-07%20144304.png" width="100%" alt="LoanForge application screenshot">
+
+<img src="docs/screenshots/Screenshot%202026-12-07%20144331.png" width="100%" alt="LoanForge application screenshot">
+
+<img src="docs/screenshots/Screenshot%202026-12-07%20144344.png" width="100%" alt="LoanForge application screenshot">
+
+<img src="docs/screenshots/Screenshot%202026-12-07%20144355.png" width="100%" alt="LoanForge application screenshot">
+
+<img src="docs/screenshots/Screenshot%202026-12-07%20144405.png" width="100%" alt="LoanForge application screenshot">
+
+<img src="docs/screenshots/Screenshot%202026-12-07%20192905.png" width="100%" alt="LoanForge application screenshot">
+
+<img src="docs/screenshots/Screenshot%202026-12-07%20193028.png" width="100%" alt="LoanForge application screenshot">
 
 ## Architecture
 
@@ -230,22 +250,22 @@ npm run docs:generate
 
 ```text
 Loan-Lending-Platform/
-├── web/                         # React + TypeScript frontend
-│   └── src/                     # Pages, API client, session and UI components
-├── src/
-│   ├── config/                  # Environment, database, cache and OpenAPI
-│   ├── middleware/              # Auth, authorization, validation, request limits
-│   ├── modules/                 # Auth, loans, signatures, repayments, KYC, etc.
-│   ├── services/                # PDF, email, audit and cache services
-│   ├── utils/                   # EMI calculations, hashing, response helpers
-│   ├── app.js                   # Express application
-│   └── server.js                # HTTP server entry point
-├── prisma/                      # Schema, migrations and local seed
-├── scripts/                     # OpenAPI generation script
-├── tests/                       # Test setup
-├── docker-compose.yml           # Local PostgreSQL and Redis
-├── .env.example                 # Environment template
-└── package.json                 # Backend dependencies and scripts
+â”œâ”€â”€ web/                         # React + TypeScript frontend
+â”‚   â””â”€â”€ src/                     # Pages, API client, session and UI components
+â”œâ”€â”€ src/
+â”‚   â”œâ”€â”€ config/                  # Environment, database, cache and OpenAPI
+â”‚   â”œâ”€â”€ middleware/              # Auth, authorization, validation, request limits
+â”‚   â”œâ”€â”€ modules/                 # Auth, loans, signatures, repayments, KYC, etc.
+â”‚   â”œâ”€â”€ services/                # PDF, email, audit and cache services
+â”‚   â”œâ”€â”€ utils/                   # EMI calculations, hashing, response helpers
+â”‚   â”œâ”€â”€ app.js                   # Express application
+â”‚   â””â”€â”€ server.js                # HTTP server entry point
+â”œâ”€â”€ prisma/                      # Schema, migrations and local seed
+â”œâ”€â”€ scripts/                     # OpenAPI generation script
+â”œâ”€â”€ tests/                       # Test setup
+â”œâ”€â”€ docker-compose.yml           # Local PostgreSQL and Redis
+â”œâ”€â”€ .env.example                 # Environment template
+â””â”€â”€ package.json                 # Backend dependencies and scripts
 ```
 
 ## Engineering and testing
@@ -288,3 +308,4 @@ Planned improvements:
 ## License
 
 Released under the [MIT License](LICENSE).
+
